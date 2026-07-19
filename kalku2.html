@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benmyth Kalkulator Pro</title>
+    <style>
+        /* --- Reset & Tema Dasar --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 30%, #16092b 0%, #05020a 100%);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- 1. HALAMAN INTRO (SPLASH SCREEN) --- */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #05020a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .intro-screen.fade-out {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        .logo-container {
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: logoMasuk 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        .logo-icon {
+            font-size: 70px;
+            background: linear-gradient(135deg, #a855f7, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.6));
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .logo-subtext {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 5px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @keyframes logoMasuk {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- 2. TAMPILAN KALKULATOR FULL SCREEN --- */
+        .app-container {
+            width: 100%;
+            height: 100%;
+            max-width: 480px; /* Batasan proporsional di layar PC, full screen di HP */
+            display: flex;
+            flex-direction: column;
+            background: rgba(10, 5, 22, 0.65);
+            backdrop-filter: blur(20px);
+            position: relative;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Header Brand di Kalkulator */
+        .brand-header {
+            padding: 20px 25px 5px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-header span {
+            background: linear-gradient(90deg, #d8b4fe, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Area Layar / Display */
+        .display-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            padding: 20px 30px;
+        }
+
+        .deg-tag {
+            font-size: 12px;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            align-self: flex-start;
+            margin-bottom: auto;
+            background: rgba(56, 189, 248, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .deg-tag::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #38bdf8;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #38bdf8;
+        }
+
+        .screen-num {
+            font-size: 64px;
+            font-weight: 300;
+            color: #ffffff;
+            text-align: right;
+            word-wrap: break-word;
+            word-break: break-all;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            line-height: 1.1;
+        }
+
+        /* Area Grid Tombol */
+        .keyboard-section {
+            padding: 25px;
+            background: rgba(5, 2, 12, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            padding-bottom: 40px; /* Ruang ekstra bawah layaknya HP modern */
+        }
+
+        button {
+            height: 75px;
+            border: none;
+            border-radius: 22px;
+            font-size: 26px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button:active {
+            transform: scale(0.92);
+        }
+
+        /* Tombol Angka (Tema Gelap Kaca Khas Gambar) */
+        .b-num {
+            background: linear-gradient(145deg, rgba(20, 20, 45, 0.8), rgba(10, 10, 25, 0.9));
+            color: #e2e8f0;
+            border: 1px solid rgba(56, 189, 248, 0.15);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        .b-num:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        /* Tombol Operator & Fungsi (Tema Ungu) */
+        .b-op {
+            background: linear-gradient(145deg, rgba(35, 15, 60, 0.8), rgba(20, 8, 40, 0.9));
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+        .b-op:hover {
+            border-color: rgba(168, 85, 247, 0.5);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+        }
+
+        /* Tombol Sama Dengan (=) */
+        .b-equal {
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            color: #fff;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .b-equal:hover {
+            box-shadow: 0 0 25px rgba(37, 99, 235, 0.6), 0 0 15px rgba(124, 58, 237, 0.6);
+        }
+
+        /* --- 3. OVERLAY PAYWALL INTERAKTIF --- */
+        .paywall-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 1, 7, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .paywall-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .paywall-card {
+            width: 90%;
+            max-width: 380px;
+            background: linear-gradient(160deg, #1e0d36 0%, #07030d 100%);
+            border: 2px solid #ec4899; /* Pink Neon Border */
+            border-radius: 28px;
+            padding: 30px 24px;
+            text-align: center;
+            position: relative;
+            transform: translateY(50px) scale(0.9);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 40px rgba(236, 72, 153, 0.4);
+        }
+
+        .paywall-overlay.show .paywall-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .paywall-card h2 {
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+        }
+
+        .paywall-card p.subtitle {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-bottom: 25px;
+        }
+
+        /* Opsi Pilihan Paket (Custom Radio Card) */
+        .plan-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .plan-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* Ketika paket dipilih (Radio Checked) */
+        .plan-item input[type="radio"] {
+            display: none;
+        }
+
+        .plan-item.selected {
+            border-color: #ec4899;
+            background: rgba(236, 72, 153, 0.08);
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.2);
+        }
+
+        .plan-info {
+            text-align: left;
+        }
+
+        .plan-title {
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            display: block;
+        }
+
+        .plan-price {
+            font-size: 13px;
+            color: #38bdf8;
+            margin-top: 2px;
+        }
+
+        /* Radio Indicator buatan */
+        .radio-indicator {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .plan-item.selected .radio-indicator {
+            border-color: #ec4899;
+            background: #ec4899;
+        }
+
+        .plan-item.selected .radio-indicator::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .btn-action-pay {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(90deg, #ec4899, #8b5cf6);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn-action-pay:hover {
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.7);
+        }
+
+        .btn-cancel {
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-size: 13px;
+            margin-top: 15px;
+            text-decoration: underline;
+            cursor: pointer;
+            height: auto;
+        }
+        .btn-cancel:hover { color: #d1d5db; }
+
+        /* --- 4. ANIMASI PEMBAYARAN SUKSES --- */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #05020a;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .success-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .success-icon-box {
+            width: 100px;
+            height: 100px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 3px solid #22c55e;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.4);
+            transform: scale(0.5);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .success-overlay.show .success-icon-box {
+            transform: scale(1);
+        }
+
+        .checkmark {
+            font-size: 50px;
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .success-title {
+            margin-top: 25px;
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .success-desc {
+            color: #9ca3af;
+            font-size: 14px;
+            margin-top: 8px;
+            text-align: center;
+            max-width: 280px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. HALAMAN INTRO (SPLASH SCREEN) -->
+    <div class="intro-screen" id="introScreen">
+        <div class="logo-container">
+            <div class="logo-icon">BM</div>
+            <div class="logo-text">BENMYTH</div>
+            <div class="logo-subtext">Kalkulator Pro</div>
+        </div>
+    </div>
+
+    <!-- 2. HALAMAN KALKULATOR UTAMA -->
+    <div class="app-container">
+        <div class="brand-header">
+            <div>Benmyth <span>Kalkulator</span></div>
+            <div style="font-size: 12px; color: #a855f7;">✨ V.PRO</div>
+        </div>
+        
+        <div class="display-section">
+            <div class="deg-tag">DEG</div>
+            <div class="screen-num" id="display">0</div>
+        </div>
+
+        <div class="keyboard-section">
+            <button class="b-op" onclick="clearDisplay()">AC</button>
+            <button class="b-op" onclick="delChar()">⌫</button>
+            <button class="b-op" onclick="appendOp('/')">÷</button>
+            <button class="b-op" onclick="appendOp('*')">×</button>
+
+            <button class="b-num" onclick="appendNum('7')">7</button>
+            <button class="b-num" onclick="appendNum('8')">8</button>
+            <button class="b-num" onclick="appendNum('9')">9</button>
+            <button class="b-op" onclick="appendOp('-')">−</button>
+
+            <button class="b-num" onclick="appendNum('4')">4</button>
+            <button class="b-num" onclick="appendNum('5')">5</button>
+            <button class="b-num" onclick="appendNum('6')">6</button>
+            <button class="b-op" onclick="appendOp('+')">+</button>
+
+            <button class="b-num" onclick="appendNum('1')">1</button>
+            <button class="b-num" onclick="appendNum('2')">2</button>
+            <button class="b-num" onclick="appendNum('3')">3</button>
+            <button class="b-equal" onclick="openPaywall()">=</button>
+
+            <button class="b-op" onclick="appendOp('%')">%</button>
+            <button class="b-num" onclick="appendNum('0')">0</button>
+            <button class="b-num" onclick="appendNum('.')">,</button>
+        </div>
+    </div>
+
+    <!-- 3. OVERLAY PAYWALL PILIH PAKET -->
+    <div class="paywall-overlay" id="paywallOverlay">
+        <div class="paywall-card">
+            <h2>Buka Fitur Pro 🚀</h2>
+            <p class="subtitle">Hasil perhitungan dikunci. Silakan aktifkan lisensi premium Benmyth Kalkulator Anda.</p>
+            
+            <div class="plan-box">
+                <!-- Pilihan Perminggu -->
+                <label class="plan-item selected" onclick="selectPlan(this)">
+                    <input type="radio" name="premium-plan" checked value="Minggu">
+                    <div class="plan-info">
+                        <span class="plan-title">Paket Mingguan</span>
+                        <span class="plan-price">Rp 100.000 / 1 Minggu</span>
+                    </div>
+                    <div class="radio-indicator"></div>
+                </label>
+
+                <!-- Pilihan Bulanan -->
+                <label class="plan-item" onclick="selectPlan(this)">
+                    <input type="radio" name="premium-plan" value="Bulan">
+                    <div class="plan-info">
+                        <span class="plan-title">Paket Bulanan</span>
+                        <span class="plan-price">Rp 300.000 / 1 Bulan</span>
+                    </div>
+                    <div class="radio-indicator"></div>
+                </label>
+
+                <!-- Pilihan Tahunan -->
+                <label class="plan-item" onclick="selectPlan(this)">
+                    <input type="radio" name="premium-plan" value="Tahun">
+                    <div class="plan-info">
+                        <span class="plan-title">Paket Tahunan</span>
+                        <span class="plan-price">Rp 2.000.000 / 1 Tahun</span>
+                    </div>
+                    <div class="radio-indicator"></div>
+                </label>
+            </div>
+
+            <button class="btn-action-pay" onclick="triggerSuccessAnimation()">BAYAR SEKARANG</button>
+            <button class="btn-cancel" onclick="closePaywall()">Kembali</button>
+        </div>
+    </div>
+
+    <!-- 4. HALAMAN ANIMASI PEMBAYARAN SUKSES -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-icon-box">
+            <span class="checkmark">✓</span>
+        </div>
+        <h3 class="success-title">Pembayaran Sukses!</h3>
+        <p class="success-desc">Terima kasih. Akun Pro Benmyth Anda telah aktif. Menghitung hasil...</p>
+    </div>
+
+    <script>
+        // --- 1. Logika Intro (Splash Screen) ---
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const intro = document.getElementById('introScreen');
+                intro.classList.add('fade-out');
+            }, 2500); // Intro berjalan selama 2.5 detik kemudian masuk kalkulator
+        });
+
+        // --- 2. Logika Utama Kalkulator ---
+        let displayEl = document.getElementById('display');
+        let currentInput = "0";
+        let shouldReset = false;
+
+        function updateDisplay() {
+            displayEl.innerText = currentInput.replace(/\./g, ',');
+            // Mengecilkan font jika teks terlalu panjang
+            if (currentInput.length > 8) {
+                displayEl.style.fontSize = "40px";
+            } else {
+                displayEl.style.fontSize = "64px";
+            }
+        }
+
+        function appendNum(num) {
+            if (currentInput === "0" || shouldReset) {
+                currentInput = num;
+                shouldReset = false;
+            } else {
+                if (num === '.' && currentInput.includes('.')) return;
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOp(op) {
+            if (shouldReset) shouldReset = false;
+            const lastChar = currentInput.slice(-1);
+            if (['+','-','*','/','%'].includes(lastChar)) {
+                currentInput = currentInput.slice(0, -1) + op;
+            } else {
+                currentInput += op;
+            }
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = "0";
+            updateDisplay();
+        }
+
+        function delChar() {
+            if (currentInput.length === 1) {
+                currentInput = "0";
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        // --- 3. Logika Paywall & Memilih Paket ---
+        const paywall = document.getElementById('paywallOverlay');
+        const successOverlay = document.getElementById('successOverlay');
+
+        function openPaywall() {
+            paywall.classList.add('show');
+        }
+
+        function closePaywall() {
+            paywall.classList.remove('show');
+        }
+
+        function selectPlan(element) {
+            // Hapus kelas 'selected' dari semua opsi paket
+            document.querySelectorAll('.plan-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            // Tambahkan kelas 'selected' ke paket yang diklik
+            element.classList.add('selected');
+            element.querySelector('input[type="radio"]').checked = true;
+        }
+
+        // --- 4. Animasi Sukses Pembayaran ---
+        function triggerSuccessAnimation() {
+            // Tutup pop-up paket pilihan terlebih dahulu
+            paywall.classList.remove('show');
+            
+            // Tampilkan screen sukses pembayaran
+            setTimeout(() => {
+                successOverlay.classList.add('show');
+                
+                // Setelah 3 detik, hilangkan screen sukses dan hitung hasil kalkulatornya
+                setTimeout(() => {
+                    successOverlay.classList.remove('show');
+                    executeCalculation();
+                }, 3000);
+            }, 300);
+        }
+
+        function executeCalculation() {
+            try {
+                // Proses hitung matematika asli dari apa yang tertera di layar
+                let result = eval(currentInput);
+                currentInput = String(result);
+                shouldReset = true;
+                updateDisplay();
+            } catch (error) {
+                currentInput = "Error";
+                updateDisplay();
+            }
+        }
+    </script>
+</body>
+</html>
